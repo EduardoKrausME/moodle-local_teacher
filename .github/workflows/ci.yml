@@ -12,24 +12,23 @@ jobs:
 
     services:
       postgres:
-        image: ${{ matrix.config.moodle == 'MOODLE_503_STABLE' && 'postgres:17' || 'postgres:16' }}
+        image: ${{ matrix.database == 'pgsql' && (matrix.config.moodle == 'MOODLE_503_STABLE' && 'postgres:17' || 'postgres:16') || '' }}
         env:
           POSTGRES_USER: 'postgres'
           POSTGRES_HOST_AUTH_METHOD: 'trust'
         ports:
           - 5432:5432
-        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 3
+        options: --health-cmd="pg_isready -U postgres" --health-interval 10s --health-timeout 5s --health-retries 6 --health-start-period 15s
 
       mariadb:
-        image: ${{ matrix.config.moodle == 'MOODLE_503_STABLE' && 'mariadb:11.4' || 'mariadb:10' }}
+        image: ${{ matrix.database == 'mariadb' && (matrix.config.moodle == 'MOODLE_503_STABLE' && 'mariadb:11.4' || 'mariadb:10') || '' }}
         env:
-          MYSQL_USER: 'root'
-          MYSQL_ALLOW_EMPTY_PASSWORD: "true"
+          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: "1"
           MYSQL_CHARACTER_SET_SERVER: "utf8mb4"
           MYSQL_COLLATION_SERVER: "utf8mb4_general_ci"
         ports:
           - 3306:3306
-        options: --health-cmd="mysqladmin ping" --health-interval 10s --health-timeout 5s --health-retries 3
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval 10s --health-timeout 5s --health-retries 6 --health-start-period 30s
 
     strategy:
       fail-fast: false
