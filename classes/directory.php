@@ -153,6 +153,72 @@ final class directory {
     }
 
     /**
+     * Get a page and count of teachers visible to the current viewer.
+     *
+     * The core profile API may apply per-user rules and callbacks, so filter
+     * before counting or paginating. Read candidates in bounded batches.
+     *
+     * @param string $search Search terms.
+     * @param int $page Requested zero-based page index.
+     * @param int $pagesize Maximum members per page.
+     * @return array{total:int,page:int,users:array}
+     */
+    public static function visible_page(string $search, int $page, int $pagesize): array {
+        global $DB;
+
+        $page = max(0, $page);
+        $pagesize = max(1, $pagesize);
+        if (!isloggedin() || isguestuser()) {
+            if (!self::allows_guests()) {
+                return ["total" => 0, "page" => 0, "users" => []];
+            }
+            $total = self::count($search);
+            $page = min($page, intdiv(max(0, $total - 1), $pagesize));
+            return ["total" => $total, "page" => $page, "users" => self::get_teachers($search, $page, $pagesize)];
+        }
+
+        [$conditions, $params] = self::conditions($search);
+        $params["level"] = CONTEXT_COURSE;
+        // Supply complete user records to the core API and profile visibility callbacks.
+        $sql = "SELECT u.* FROM {user} u
+                 WHERE EXISTS (
+                    SELECT 1 FROM {role_assignments} ra
+                      JOIN {context} ctx ON ctx.id = ra.contextid AND ctx.contextlevel = :level
+                      JOIN {course} c ON c.id = ctx.instanceid
+                     WHERE ra.userid = u.id AND $conditions
+                 )
+              ORDER BY u.lastname ASC, u.firstname ASC, u.id ASC";
+
+        $total = 0;
+        $users = [];
+        $lastpage = [];
+        $batchsize = 100;
+        for ($offset = 0; ; $offset += $batchsize) {
+            $candidates = $DB->get_records_sql($sql, $params, $offset, $batchsize);
+            foreach ($candidates as $teacher) {
+                if (!profile_access::can_view($teacher)) {
+                    continue;
+                }
+                $currentpage = intdiv($total, $pagesize);
+                if ($total % $pagesize === 0) {
+                    $lastpage = [];
+                }
+                $lastpage[$teacher->id] = $teacher;
+                if ($currentpage === $page) {
+                    $users[$teacher->id] = $teacher;
+                }
+                $total++;
+            }
+            if (count($candidates) < $batchsize) {
+                break;
+            }
+        }
+
+        $actualpage = min($page, intdiv(max(0, $total - 1), $pagesize));
+        return ["total" => $total, "page" => $actualpage, "users" => $actualpage === $page ? $users : $lastpage];
+    }
+
+    /**
      * List categories containing eligible teachers in visible courses.
      *
      * @return array Categories indexed by ID.
@@ -192,6 +258,17 @@ final class directory {
                  )";
         $record = $DB->get_record_sql($sql, $params, IGNORE_MISSING);
         return $record ?: null;
+    }
+
+    /**
+     * Get an eligible directory member whose profile the current viewer may see.
+     *
+     * @param int $userid Moodle user ID.
+     * @return \stdClass|null
+     */
+    public static function get_visible_teacher(int $userid): ?\stdClass {
+        $teacher = self::get_teacher($userid);
+        return $teacher && profile_access::can_view($teacher) ? $teacher : null;
     }
 
     /**

@@ -106,12 +106,14 @@
         <div class="local-teacher-cv-content">
             <section class="local-teacher-cv-biography">
                 <h3>{{fullname}}</h3>
-                {{#hasbio}}
-                    <div class="local-teacher-bio-content">{{{biohtml}}}</div>
-                {{/hasbio}}
-                {{^hasbio}}
-                    <p class="local-teacher-cv-no-bio">{{#str}}nobiography, local_teacher{{/str}}</p>
-                {{/hasbio}}
+                {{#canviewdescription}}
+                    {{#hasbio}}
+                        <div class="local-teacher-bio-content">{{{biohtml}}}</div>
+                    {{/hasbio}}
+                    {{^hasbio}}
+                        <p class="local-teacher-cv-no-bio">{{#str}}nobiography, local_teacher{{/str}}</p>
+                    {{/hasbio}}
+                {{/canviewdescription}}
             </section>
         </div>
     </header>

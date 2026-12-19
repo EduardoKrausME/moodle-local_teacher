@@ -83,7 +83,7 @@ final class profile_url {
         ];
 
         // Narrow candidates by their first/last name, then respect all of the
-        // active-course, role and exclusion checks in directory::get_teacher().
+        // active-course, role and exclusion checks in directory::get_visible_teacher().
         $sql = "SELECT u.id
                   FROM {user} u
                  WHERE u.deleted = 0 AND u.suspended = 0 AND u.confirmed = 1
@@ -94,7 +94,7 @@ final class profile_url {
 
         $matches = [];
         foreach ($DB->get_records_sql($sql, $params) as $candidate) {
-            $teacher = directory::get_teacher((int) $candidate->id);
+            $teacher = directory::get_visible_teacher((int) $candidate->id);
             if ($teacher && self::legacy_name_slug($teacher) === $slug) {
                 $matches[$teacher->id] = $teacher;
             }
@@ -158,10 +158,10 @@ final class profile_url {
      */
     public static function resolve(string $identifier): ?stdClass {
         if (ctype_digit($identifier)) {
-            return directory::get_teacher((int) $identifier);
+            return directory::get_visible_teacher((int) $identifier);
         }
         if (preg_match('/^([1-9][0-9]*)-([a-z0-9]+(?:-[a-z0-9]+)*)$/D', $identifier, $parts)) {
-            return directory::get_teacher((int) $parts[1]);
+            return directory::get_visible_teacher((int) $parts[1]);
         }
 
         // Backward compatibility with the previous name-based query links.
@@ -172,7 +172,7 @@ final class profile_url {
         if (preg_match('/^(.+)~([1-9][0-9]*)$/u', $identifier, $parts)) {
             $matches = self::matches($parts[1]);
             $userid = (int) $parts[2];
-            if (count($matches) > 1 && isset($matches[$userid])) {
+            if (isset($matches[$userid])) {
                 return $matches[$userid];
             }
         }

@@ -103,6 +103,7 @@ final class directory_test extends advanced_testcase {
     public function test_teacher_profile_id_and_slug_url(): void {
         global $DB;
         $this->resetAfterTest();
+        set_config("allowguest", 1, "local_teacher");
         $course = $this->getDataGenerator()->create_course();
         $teacher = $this->getDataGenerator()->create_user([
             "firstname" => "Marcus",
@@ -133,6 +134,7 @@ final class directory_test extends advanced_testcase {
     public function test_duplicate_profile_names_remain_unique(): void {
         global $DB;
         $this->resetAfterTest();
+        set_config("allowguest", 1, "local_teacher");
         $course = $this->getDataGenerator()->create_course();
         $roleid = (int) $DB->get_field("role", "id", ["shortname" => "editingteacher"], MUST_EXIST);
         set_config("roleids", (string) $roleid, "local_teacher");

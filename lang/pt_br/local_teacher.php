@@ -26,7 +26,7 @@ defined('MOODLE_INTERNAL') || die();
 
 $string['allowcontact_desc'] = 'Permite que usuários autenticados escrevam aos professores usando a mensageria privada do Moodle, respeitando permissões e bloqueios.';
 $string['allowcontact'] = 'Ativar caixa de mensagens';
-$string['allowguest_desc'] = 'Quando ativado, visitantes podem visualizar nomes, fotografias, biografias e nomes dos cursos visíveis. Para entrar em contato é necessário fazer login.';
+$string['allowguest_desc'] = 'Quando ativado, visitantes podem visualizar nomes, fotografias, biografias (quando não ocultadas pelas configurações de privacidade do site) e nomes dos cursos visíveis. Para entrar em contato é necessário fazer login.';
 $string['allowguest'] = 'Permitir acesso sem login';
 $string['backtodirectory'] = 'Todos os professores';
 $string['contactteacher'] = 'Enviar mensagem';

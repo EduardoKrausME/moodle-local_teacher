@@ -34,6 +34,9 @@ if (!directory::is_enabled()) {
 
 if (!directory::allows_guests()) {
     require_login();
+    if (isguestuser()) {
+        throw new moodle_exception("noguest");
+    }
 }
 
 $context = context_system::instance();
@@ -52,13 +55,10 @@ $PAGE->set_url(new moodle_url("/local/teacher/", ["q" => $search, "page" => $pag
 $PAGE->set_pagelayout("standard");
 $PAGE->set_title(get_string("teachers", "local_teacher"));
 
-$total = directory::count($search);
-if ($total > 0) {
-    $page = min($page, (int) ceil($total / $pagesize) - 1);
-} else {
-    $page = 0;
-}
-$users = directory::get_teachers($search, $page, $pagesize);
+$result = directory::visible_page($search, $page, $pagesize);
+$total = $result["total"];
+$page = $result["page"];
+$users = $result["users"];
 $courses = directory::courses_for(array_map("intval", array_keys($users)));
 $cards = [];
 foreach ($users as $user) {

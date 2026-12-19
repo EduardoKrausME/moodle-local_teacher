@@ -31,6 +31,7 @@ use core\output\notification;
 use core_message\api;
 use local_teacher\directory;
 use local_teacher\presentation;
+use local_teacher\profile_access;
 use local_teacher\profile_fields;
 use local_teacher\profile_url;
 
@@ -39,6 +40,9 @@ if (!directory::is_enabled()) {
 }
 if (!directory::allows_guests()) {
     require_login();
+    if (isguestuser()) {
+        throw new moodle_exception("noguest");
+    }
 }
 
 $context = context_system::instance();
@@ -104,7 +108,8 @@ if (data_submitted() && optional_param("action", "", PARAM_ALPHA) === "send") {
 
 $usercontext = context_user::instance($id);
 $bio = "";
-if (trim((string)$teacher->description) !== "") {
+$canviewdescription = profile_access::can_view_description($usercontext);
+if ($canviewdescription && trim((string)$teacher->description) !== "") {
     $description = file_rewrite_pluginfile_urls(
         $teacher->description,
         "pluginfile.php",
@@ -136,6 +141,7 @@ $data = [
     "hasfivecourses" => count($courseitems) >= 5,
     "haslinkedin" => $linkedinurl !== null,
     "linkedinurl" => $linkedinurl ?? "",
+    "canviewdescription" => $canviewdescription,
     "biohtml" => $bio,
     "hasbio" => !empty($bio),
     "courses" => $courseitems,

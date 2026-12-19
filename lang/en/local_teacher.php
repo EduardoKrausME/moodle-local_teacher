@@ -26,7 +26,7 @@ defined('MOODLE_INTERNAL') || die();
 
 $string['allowcontact_desc'] = 'Allow logged-in users to write to teachers through Moodle private messaging, subject to messaging permissions and blocks.';
 $string['allowcontact'] = 'Enable contact form';
-$string['allowguest_desc'] = 'If enabled, guests can view teacher names, profile photographs, descriptions and visible course names. Contact requires a signed-in account.';
+$string['allowguest_desc'] = 'If enabled, guests can view teacher names, profile photographs, descriptions (unless hidden by site privacy settings) and visible course names. Contact requires a signed-in account.';
 $string['allowguest'] = 'Allow visitors without an account';
 $string['backtodirectory'] = 'All teachers';
 $string['contactteacher'] = 'Send a message';

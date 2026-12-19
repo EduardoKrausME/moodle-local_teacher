@@ -45,6 +45,10 @@ final class hook_callbacks {
             return;
         }
 
+        if (isloggedin() && !isguestuser() && !has_capability("local/teacher:view", \context_system::instance())) {
+            return;
+        }
+
         $primaryview = $hook->get_primaryview();
         if ($primaryview->find("local_teacher_directory", navigation_node::TYPE_CUSTOM)) {
             return;

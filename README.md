@@ -105,9 +105,9 @@ The profile also shows the teacher's visible courses, including overview images 
 
 ### Directory access
 
-Authenticated users must have the system-level capability `local/teacher:view` to view the directory. Anonymous visitors can access it only when **Allow visitors without an account** is enabled.
+Authenticated users must have the system-level capability `local/teacher:view` to view the directory. The directory only lists profiles that Moodle permits them to view. Anonymous visitors and Moodle guests can access it only when **Allow visitors without an account** is enabled; this setting does not grant access to Moodle's native profile pages.
 
-**Public access exposes teacher information.** When anonymous access is enabled, visitors may see teacher names, profile pictures, biographies, curriculum information marked public, and details of visible courses. Review your organisation's privacy requirements before enabling it.
+**Public access exposes teacher information.** When anonymous access is enabled, visitors may see teacher names, profile pictures, biographies (unless the administrator has hidden descriptions), curriculum information marked public, and details of visible courses. Review your organisation's privacy requirements before enabling it.
 
 ### Contacting a teacher
 

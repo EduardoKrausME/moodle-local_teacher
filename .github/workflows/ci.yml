@@ -43,6 +43,9 @@ jobs:
           - php: '8.3'
             moodle: 'MOODLE_502_STABLE'
 
+          - php: '8.3'
+            moodle: 'MOODLE_503_STABLE'
+
     steps:
       - name: Check out repository code
         uses: actions/checkout@v4
