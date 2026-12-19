@@ -125,10 +125,10 @@ final class profile_access_test extends advanced_testcase {
         $result = directory::visible_page("", 0, 1);
         $this->assertSame(1, $result["total"]);
         $this->assertSame(0, $result["page"]);
-        $this->assertSame([$allowed->id], array_keys($result["users"]));
+        $this->assertSame([(int) $allowed->id], array_keys($result["users"]));
         $result = directory::visible_page("", 99, 1);
         $this->assertSame(0, $result["page"]);
-        $this->assertSame([$allowed->id], array_keys($result["users"]));
+        $this->assertSame([(int) $allowed->id], array_keys($result["users"]));
         $this->assertSame(0, directory::visible_page("Hidden", 0, 1)["total"]);
         $this->assertNull(profile_url::resolve((string) $hidden->id));
         $this->assertNull(profile_url::resolve(profile_url::identifier($hidden)));

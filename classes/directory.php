@@ -193,7 +193,7 @@ final class directory {
         $users = [];
         $lastpage = [];
         $batchsize = 100;
-        for ($offset = 0; ; $offset += $batchsize) {
+        for ($offset = 0;; $offset += $batchsize) {
             $candidates = $DB->get_records_sql($sql, $params, $offset, $batchsize);
             foreach ($candidates as $teacher) {
                 if (!profile_access::can_view($teacher)) {

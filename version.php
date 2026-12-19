@@ -24,8 +24,8 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version = 2026120700;
-$plugin->release = "1.0.1";
+$plugin->version = 2026121900;
+$plugin->release = "1.0.2";
 $plugin->requires = 2024100700;
 $plugin->component = "local_teacher";
 $plugin->maturity = MATURITY_BETA;
